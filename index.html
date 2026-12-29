@@ -1,0 +1,371 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>BillEase | Simple invoicing for small businesses</title>
+<meta name="description" content="BillEase helps small businesses manage customers and invoices.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+:root{--bg:#0a0c10;--bg2:#10131a;--card:#141821;--line:#232937;--tx:#eef1f6;--mu:#9aa4b5;--ac:#4d8dff;--bad:#ff6b6b;--ok:#2fd17a;color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--tx);font:16px/1.6 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+[hidden]{display:none!important}
+.wrap{max-width:900px;margin:0 auto;padding:20px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:22px}
+h1,h2{margin:0 0 8px;line-height:1.2}h2{font-size:1.25rem}
+p{margin:0 0 12px;color:var(--mu)}
+label{display:block;font-size:.85rem;font-weight:600;margin:12px 0 5px}
+input,textarea,select{width:100%;padding:11px 13px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--tx);font:inherit}
+input:focus,textarea:focus,select:focus{outline:2px solid var(--ac);border-color:transparent}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:11px 18px;border-radius:10px;border:1px solid var(--line);background:transparent;color:var(--tx);font:inherit;font-weight:600;cursor:pointer}
+.btn:hover{border-color:var(--ac)}.btn.p{background:var(--ac);border-color:var(--ac);color:#fff}
+.btn.sm{padding:6px 12px;font-size:.85rem}.btn.danger:hover{border-color:var(--bad);color:var(--bad)}
+.btn:disabled{opacity:.6;cursor:wait}
+.link{background:none;border:0;color:var(--ac);cursor:pointer;font:inherit;padding:0}
+.auth{max-width:420px;margin:9vh auto 0}
+.brand{font-weight:800;font-size:1.4rem;margin-bottom:18px}.brand b{color:var(--ac)}
+.top{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:14px 0;flex-wrap:wrap}
+.tabs{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0 18px}
+.tabs button{padding:9px 15px;border-radius:99px;border:1px solid var(--line);background:transparent;color:var(--mu);font:inherit;font-weight:600;cursor:pointer}
+.tabs button.on{background:var(--ac);border-color:var(--ac);color:#fff}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:0 14px}
+@media(max-width:620px){.row2{grid-template-columns:1fr}}
+.item{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:14px 0;border-bottom:1px solid var(--line)}
+.item:last-child{border:0}.item small{display:block;color:var(--mu);font-size:.85rem;word-break:break-word}
+.acts{display:flex;gap:6px;flex:none}
+.empty{text-align:center;padding:26px 0;margin:0}
+.bar{display:flex;gap:10px;align-items:center;margin-bottom:6px}
+#note{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);max-width:90%;padding:12px 18px;border-radius:12px;background:var(--card);border:1px solid var(--line);z-index:9;box-shadow:0 10px 30px rgba(0,0,0,.4)}
+#note.ok{border-color:var(--ok)}#note.bad{border-color:var(--bad)}
+.inv{border-bottom:1px solid var(--line)}.inv:last-child{border:0}.inv .item{flex-wrap:wrap}
+.amt{font-weight:700;white-space:nowrap}
+.badge{font-size:.72rem;font-weight:700;padding:2px 9px;border-radius:99px;border:1px solid var(--line);vertical-align:middle}
+.s-paid{color:var(--ok);border-color:var(--ok)}.s-overdue{color:var(--bad);border-color:var(--bad)}.s-unpaid{color:#f2b63c;border-color:#f2b63c}.s-void,.s-draft{color:var(--mu)}
+.det{background:var(--bg2);border-radius:12px;padding:12px 14px;margin:0 0 14px}
+.dl{display:flex;justify-content:space-between;gap:12px;padding:4px 0}.dl small{color:var(--mu)}.tt{border-top:1px solid var(--line);margin-top:4px;padding-top:8px;font-size:1.05rem}
+.ln{display:grid;grid-template-columns:1fr 70px 110px 100px 40px;gap:8px;align-items:center;margin-bottom:8px}.lt{text-align:right;font-weight:600}
+#tot{margin-top:14px;max-width:320px;margin-left:auto}
+@media(max-width:620px){.ln{grid-template-columns:1fr 1fr}.ld{grid-column:1/-1}.lt{text-align:left}}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px;margin-top:12px}
+.stat{background:var(--bg2);border:1px solid var(--line);border-radius:14px;padding:14px}.stat small{display:block;color:var(--mu)}.stat b{font-size:1.3rem;word-break:break-word}
+.chart{display:flex;align-items:flex-end;gap:10px;height:170px;margin-top:10px}
+.col{flex:1;height:100%;display:flex;flex-direction:column;justify-content:flex-end;text-align:center;font-size:.72rem;color:var(--mu);min-width:0}
+.col i{display:block;background:var(--ac);border-radius:6px 6px 0 0;min-height:2px;margin-top:4px}
+#print{display:none}
+@media print{body{background:#fff;color:#111}.wrap,#note{display:none!important}#print{display:block;color:#111;font:14px/1.5 system-ui,Arial,sans-serif}#print h1,#print h2,#print h3{margin:6px 0}#print table{width:100%;border-collapse:collapse;margin-top:14px}#print th,#print td{padding:8px;border-bottom:1px solid #ccc;text-align:left}#print .r{text-align:right}#print .tot td{border:0;font-weight:700}}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<section id="auth" class="auth" hidden>
+  <div class="brand">Bill<b>Ease</b></div>
+  <form id="authForm" class="card" novalidate>
+    <h2 id="authTitle">Sign in</h2>
+    <p>Manage your customers and invoices in one place.</p>
+    <label for="email">Email</label><input id="email" type="email" autocomplete="email">
+    <label for="pw">Password</label><input id="pw" type="password" autocomplete="current-password" placeholder="At least 6 characters">
+    <p style="margin:16px 0 0"><button class="btn p" id="authBtn" type="submit" style="width:100%">Sign in</button></p>
+    <p style="margin:14px 0 0;text-align:center"><span id="authAsk">New here?</span> <button class="link" id="authSwap" type="button">Create an account</button></p>
+  </form>
+</section>
+
+<section id="setup" hidden>
+  <div class="top"><div class="brand" style="margin:0">Bill<b>Ease</b></div><div><small id="who" style="color:var(--mu)"></small> <button class="btn sm" id="out2" type="button">Sign out</button></div></div>
+  <form id="profileForm" class="card" novalidate>
+    <h2 id="setupTitle">Set up your business</h2>
+    <p>These details will appear on your invoices.</p>
+    <label for="bn">Business name *</label><input id="bn">
+    <div class="row2">
+      <div><label for="bp">Phone</label><input id="bp" type="tel"></div>
+      <div><label for="be">Business email</label><input id="be" type="email"></div>
+    </div>
+    <label for="ba">Address</label><textarea id="ba" rows="2"></textarea>
+    <label for="bt">Default tax rate (%)</label><input id="bt" type="number" min="0" max="100" step="0.01" value="7.5">
+    <p style="margin:6px 0 0;font-size:.85rem">Nigeria's VAT is 7.5%. Change it or set 0 if you don't charge tax.</p>
+    <div class="bar" style="margin-top:18px"><button class="btn p" id="profileBtn" type="submit">Save</button><button class="btn" id="profileCancel" type="button" hidden>Cancel</button></div>
+  </form>
+</section>
+
+<section id="app" hidden>
+  <div class="top"><div><div class="brand" style="margin:0">Bill<b>Ease</b></div><small id="biz" style="color:var(--mu)"></small> <small style="color:var(--mu);border:1px solid var(--line);border-radius:99px;padding:1px 8px;margin-left:4px">v3</small></div><button class="btn sm" id="out">Sign out</button></div>
+  <div class="tabs" id="tabs">
+    <button data-tab="customers" class="on">Customers</button><button data-tab="invoices">Invoices</button><button data-tab="dashboard">Dashboard</button><button data-tab="settings">Settings</button>
+  </div>
+
+  <div id="t-customers">
+    <form id="custForm" class="card" novalidate style="margin-bottom:16px">
+      <h2 id="custTitle">Add a customer</h2>
+      <div class="row2">
+        <div><label for="cn">Name *</label><input id="cn"></div>
+        <div><label for="cp">Phone</label><input id="cp" type="tel"></div>
+        <div><label for="ce">Email</label><input id="ce" type="email"></div>
+        <div><label for="ca">Address</label><input id="ca"></div>
+      </div>
+      <div class="bar" style="margin-top:16px"><button class="btn p" id="custBtn" type="submit">Add customer</button><button class="btn" id="custCancel" type="button" hidden>Cancel edit</button></div>
+    </form>
+    <div class="card">
+      <div class="bar"><h2 style="margin:0;flex:1">Your customers</h2></div>
+      <input id="search" placeholder="Search by name, email or phone" aria-label="Search customers" style="margin:10px 0 4px">
+      <div id="clist"></div>
+    </div>
+  </div>
+  <div id="t-invoices" hidden>
+    <div class="bar" style="justify-content:space-between"><h2 style="margin:0">Invoices</h2><button class="btn p" id="newInv" type="button">New invoice</button></div>
+    <form id="invForm" class="card" novalidate hidden style="margin:14px 0">
+      <h2>New invoice</h2>
+      <div class="row2">
+        <div><label for="ic">Customer *</label><select id="ic"></select></div>
+        <div><label for="it">Tax rate (%)</label><input id="it" type="number" min="0" max="100" step="0.01"></div>
+        <div><label for="idate">Issue date</label><input id="idate" type="date"></div>
+        <div><label for="idue">Due date</label><input id="idue" type="date"></div>
+      </div>
+      <label>Items *</label>
+      <div id="lines"></div>
+      <button class="btn sm" id="addLine" type="button" style="margin-top:4px">+ Add item</button>
+      <label for="inn">Notes</label><textarea id="inn" rows="2" placeholder="Payment details, thank-you note..."></textarea>
+      <div id="tot"></div>
+      <div class="bar" style="margin-top:14px"><button class="btn p" id="invBtn" type="submit">Create invoice</button><button class="btn" id="invCancel" type="button">Cancel</button></div>
+    </form>
+    <div class="card" style="margin-top:14px"><div id="ilist"></div></div>
+  </div>
+  <div id="t-dashboard" hidden>
+    <div class="card"><h2>Dashboard</h2><div class="stats" id="stats"></div></div>
+    <div class="card" style="margin-top:14px"><h2>Paid per month</h2><div class="chart" id="chart"></div></div>
+    <div class="card" style="margin-top:14px"><h2>Recent invoices</h2><div id="recent"></div></div>
+  </div>
+</section>
+
+</div>
+<div id="print"></div>
+<div id="note" hidden role="status"></div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+<script>
+/* Supabase project settings. The publishable key is safe in the browser:
+   Row Level Security in the database protects each user's data. */
+const CONFIG={url:"https://vmwgzphxcfwzpfyyzrhe.supabase.co",key:"sb_publishable_zpGvzum7oFpmO-bTRk_TKQ_OaQ4Smga"};
+const sb=window.supabase.createClient(CONFIG.url,CONFIG.key);
+const $=(s,r=document)=>r.querySelector(s);
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const okMail=v=>/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v);
+let user=null,profile=null,customers=[],invoices=[],openInv=null,editingId=null,mode="in",armed=null,noteTimer;
+
+function show(id){["auth","setup","app"].forEach(v=>$("#"+v).hidden=v!==id)}
+function note(t,type){const n=$("#note");clearTimeout(noteTimer);if(!t){n.hidden=true;return}n.textContent=t;n.className=type||"";n.hidden=false;noteTimer=setTimeout(()=>n.hidden=true,6000)}
+function busy(btn,on,label){btn.disabled=on;if(label)btn.textContent=label}
+
+/* ---------- Sign in / sign up ---------- */
+$("#authSwap").onclick=()=>{mode=mode==="in"?"up":"in";const up=mode==="up";
+  $("#authTitle").textContent=up?"Create your account":"Sign in";$("#authBtn").textContent=up?"Create account":"Sign in";
+  $("#authAsk").textContent=up?"Already have an account?":"New here?";$("#authSwap").textContent=up?"Sign in":"Create an account";
+  $("#pw").autocomplete=up?"new-password":"current-password";note("")};
+$("#authForm").onsubmit=async e=>{e.preventDefault();
+  const em=$("#email").value.trim(),pw=$("#pw").value,b=$("#authBtn"),label=b.textContent;
+  if(!okMail(em))return note("Please enter a valid email address.","bad");
+  if(pw.length<6)return note("Your password must be at least 6 characters.","bad");
+  busy(b,true,"Please wait...");
+  const r=mode==="in"?await sb.auth.signInWithPassword({email:em,password:pw}):await sb.auth.signUp({email:em,password:pw});
+  busy(b,false,label);
+  if(r.error)return note(r.error.message,"bad");
+  if(mode==="up"&&!r.data.session)note("Account created. Check your email to confirm it, then sign in.","ok");
+};
+$("#out").onclick=()=>sb.auth.signOut();
+$("#out2").onclick=()=>sb.auth.signOut();
+
+/* ---------- Business profile ---------- */
+function openProfile(edit){
+  $("#setupTitle").textContent=edit?"Business settings":"Set up your business";
+  $("#profileCancel").hidden=!edit;
+  const p=edit?profile:{};
+  $("#bn").value=p.business_name||"";$("#bp").value=p.phone||"";$("#be").value=p.email||"";$("#ba").value=p.address||"";
+  $("#bt").value=p.tax_rate??7.5;show("setup");
+}
+$("#profileCancel").onclick=()=>show("app");
+$("#profileForm").onsubmit=async e=>{e.preventDefault();
+  const name=$("#bn").value.trim(),tax=parseFloat($("#bt").value),em=$("#be").value.trim();
+  if(!name)return note("Please enter your business name.","bad");
+  if(em&&!okMail(em))return note("The business email doesn't look right.","bad");
+  if(isNaN(tax)||tax<0||tax>100)return note("Tax rate must be between 0 and 100.","bad");
+  const row={business_name:name,phone:$("#bp").value.trim()||null,email:em||null,address:$("#ba").value.trim()||null,tax_rate:tax};
+  const b=$("#profileBtn");busy(b,true,"Saving...");
+  const q=profile?sb.from("business_profiles").update(row).eq("owner_id",user.id):sb.from("business_profiles").insert(row);
+  const {data,error}=await q.select().single();
+  busy(b,false,"Save");
+  if(error)return note(error.message,"bad");
+  profile=data;note("Saved.","ok");enterApp();
+};
+
+/* ---------- Tabs ---------- */
+function tab(name){
+  if(name==="settings")return openProfile(true);
+  document.querySelectorAll("#tabs button").forEach(b=>b.classList.toggle("on",b.dataset.tab===name));
+  ["customers","invoices","dashboard"].forEach(t=>$("#t-"+t).hidden=t!==name);
+  if(name==="invoices")loadInvoices();
+  if(name==="dashboard")loadDashboard();
+}
+$("#tabs").onclick=e=>{const b=e.target.closest("button");if(b)tab(b.dataset.tab)};
+
+/* ---------- Customers ---------- */
+async function loadCustomers(){
+  const {data,error}=await sb.from("customers").select("*").order("name");
+  if(error)return note(error.message,"bad");
+  customers=data;renderCustomers();
+}
+function renderCustomers(){
+  const q=$("#search").value.trim().toLowerCase();
+  const rows=customers.filter(c=>[c.name,c.email,c.phone].join(" ").toLowerCase().includes(q));
+  $("#clist").innerHTML=rows.length?rows.map(c=>`<div class="item"><div><b>${esc(c.name)}</b><small>${esc([c.email,c.phone,c.address].filter(Boolean).join(" · "))}</small></div><div class="acts"><button class="btn sm" data-edit="${esc(c.id)}">Edit</button><button class="btn sm danger" data-del="${esc(c.id)}">${armed===c.id?"Sure?":"Delete"}</button></div></div>`).join(""):`<p class="empty">${customers.length?"No customers match your search.":"No customers yet. Add your first one above."}</p>`;
+}
+function resetCust(){editingId=null;$("#custForm").reset();$("#custTitle").textContent="Add a customer";$("#custBtn").textContent="Add customer";$("#custCancel").hidden=true}
+$("#custCancel").onclick=resetCust;
+$("#search").oninput=renderCustomers;
+$("#custForm").onsubmit=async e=>{e.preventDefault();
+  const name=$("#cn").value.trim(),em=$("#ce").value.trim();
+  if(!name)return note("Please enter the customer's name.","bad");
+  if(em&&!okMail(em))return note("The customer's email doesn't look right.","bad");
+  const row={name,email:em||null,phone:$("#cp").value.trim()||null,address:$("#ca").value.trim()||null};
+  const b=$("#custBtn"),label=b.textContent;busy(b,true,"Saving...");
+  const {error}=editingId?await sb.from("customers").update(row).eq("id",editingId):await sb.from("customers").insert(row);
+  busy(b,false,label);
+  if(error)return note(error.message,"bad");
+  note(editingId?"Customer updated.":"Customer added.","ok");resetCust();loadCustomers();
+};
+$("#clist").onclick=async e=>{
+  const ed=e.target.closest("[data-edit]"),del=e.target.closest("[data-del]");
+  if(ed){const c=customers.find(x=>x.id===ed.dataset.edit);if(!c)return;editingId=c.id;
+    $("#cn").value=c.name;$("#cp").value=c.phone||"";$("#ce").value=c.email||"";$("#ca").value=c.address||"";
+    $("#custTitle").textContent="Edit customer";$("#custBtn").textContent="Save changes";$("#custCancel").hidden=false;
+    $("#custForm").scrollIntoView({behavior:"smooth"});return}
+  if(del){const id=del.dataset.del;
+    if(armed!==id){armed=id;renderCustomers();return}
+    armed=null;const {error}=await sb.from("customers").delete().eq("id",id);
+    if(error)return note(error.code==="23503"?"This customer has invoices, so it can't be deleted.":error.message,"bad");
+    note("Customer deleted.","ok");loadCustomers();}
+};
+
+/* ---------- Invoices ---------- */
+const fmt=n=>new Intl.NumberFormat("en-NG",{style:"currency",currency:(profile&&profile.currency)||"NGN"}).format(n||0);
+const m2=n=>Math.round(n*100)/100;
+const localISO=ms=>new Date(ms-new Date().getTimezoneOffset()*6e4).toISOString().slice(0,10);
+const today=()=>localISO(Date.now()),plusDays=n=>localISO(Date.now()+n*864e5);
+const fdate=d=>new Date(d+"T00:00:00").toLocaleDateString("en-GB",{day:"numeric",month:"short",year:"numeric"});
+const invNo=n=>"INV-"+String(n).padStart(4,"0");
+const LABEL={unpaid:"Unpaid",paid:"Paid",overdue:"Overdue",draft:"Draft",void:"Void"};
+function totals(items,rate){const sub=m2(items.reduce((s,i)=>s+m2(Number(i.quantity)*Number(i.unit_price)),0)),tax=m2(sub*Number(rate)/100);return{sub,tax,total:m2(sub+tax)}}
+function istatus(v){return v.status==="unpaid"&&v.due_date<today()?"overdue":v.status}
+async function fetchInvoices(){
+  if(!customers.length)await loadCustomers();
+  const {data,error}=await sb.from("invoices").select("*,customers(name,email,phone,address),invoice_items(id,description,quantity,unit_price)").order("invoice_number",{ascending:false});
+  if(error){note(error.message,"bad");return null}
+  invoices=data;return data;
+}
+async function loadInvoices(){if(await fetchInvoices())renderInvoices()}
+function renderInvoices(){
+  $("#ilist").innerHTML=invoices.length?invoices.map(v=>{
+    const s=istatus(v),t=totals(v.invoice_items,v.tax_rate),open=openInv===v.id;
+    const acts=(s==="paid"?`<button class="btn sm" data-unpaid="${esc(v.id)}">Mark unpaid</button>`:s==="void"?"":`<button class="btn sm" data-paid="${esc(v.id)}">Mark paid</button>`)+`<button class="btn sm" data-pdf="${esc(v.id)}">PDF</button><button class="btn sm" data-view="${esc(v.id)}">${open?"Hide":"View"}</button>`+(s==="unpaid"||s==="overdue"?`<button class="btn sm danger" data-void="${esc(v.id)}">${armed===v.id?"Sure?":"Void"}</button>`:"");
+    const det=open?`<div class="det">${v.invoice_items.map(i=>`<div class="dl"><span>${esc(i.description)} <small>${Number(i.quantity)} × ${fmt(Number(i.unit_price))}</small></span><b>${fmt(m2(i.quantity*i.unit_price))}</b></div>`).join("")}<div class="dl"><span>Subtotal</span><b>${fmt(t.sub)}</b></div><div class="dl"><span>Tax (${Number(v.tax_rate)}%)</span><b>${fmt(t.tax)}</b></div><div class="dl tt"><span>Total</span><b>${fmt(t.total)}</b></div>${v.notes?`<p style="margin:10px 0 0">${esc(v.notes)}</p>`:""}</div>`:"";
+    return `<div class="inv"><div class="item" style="border:0"><div><b>${invNo(v.invoice_number)}</b> <span class="badge s-${s}">${LABEL[s]}</span><small>${esc(v.customers?v.customers.name:"")} · Issued ${fdate(v.issue_date)} · Due ${fdate(v.due_date)}</small></div><div class="amt">${fmt(t.total)}</div><div class="acts">${acts}</div></div>${det}</div>`}).join(""):'<p class="empty">No invoices yet. Tap New invoice to create your first one.</p>';
+}
+function addLine(){const d=document.createElement("div");d.className="ln";
+  d.innerHTML='<input class="ld" placeholder="Description" aria-label="Description"><input class="lq" type="number" min="0.01" step="0.01" value="1" aria-label="Quantity"><input class="lp" type="number" min="0" step="0.01" placeholder="Price" aria-label="Unit price"><span class="lt"></span><button type="button" class="btn sm" data-rm aria-label="Remove item">×</button>';
+  $("#lines").appendChild(d)}
+function readLines(){return[...document.querySelectorAll("#lines .ln")].map(r=>({r,description:$(".ld",r).value.trim(),quantity:parseFloat($(".lq",r).value),unit_price:parseFloat($(".lp",r).value)}))}
+function calc(){
+  const rows=readLines(),rate=parseFloat($("#it").value)||0;
+  rows.forEach(x=>{$(".lt",x.r).textContent=fmt(m2((x.quantity||0)*(x.unit_price||0)))});
+  const t=totals(rows.map(x=>({quantity:x.quantity||0,unit_price:x.unit_price||0})),rate);
+  $("#tot").innerHTML=`<div class="dl"><span>Subtotal</span><b>${fmt(t.sub)}</b></div><div class="dl"><span>Tax (${rate}%)</span><b>${fmt(t.tax)}</b></div><div class="dl tt"><span>Total</span><b>${fmt(t.total)}</b></div>`;
+}
+$("#addLine").onclick=()=>{addLine();calc()};
+$("#invForm").addEventListener("input",calc);
+$("#lines").onclick=e=>{const b=e.target.closest("[data-rm]");if(b&&document.querySelectorAll("#lines .ln").length>1){b.closest(".ln").remove();calc()}};
+$("#invCancel").onclick=()=>{$("#invForm").hidden=true};
+$("#newInv").onclick=async()=>{
+  if(!customers.length)await loadCustomers();
+  if(!customers.length){note("Add a customer first, then create an invoice.","bad");return tab("customers")}
+  $("#ic").innerHTML=customers.map(c=>`<option value="${esc(c.id)}">${esc(c.name)}</option>`).join("");
+  $("#idate").value=today();$("#idue").value=plusDays(14);$("#it").value=profile.tax_rate;$("#inn").value="";
+  $("#lines").innerHTML="";addLine();calc();$("#invForm").hidden=false;$("#invForm").scrollIntoView({behavior:"smooth"});
+};
+$("#invForm").onsubmit=async e=>{e.preventDefault();
+  const cid=$("#ic").value,issue=$("#idate").value,due=$("#idue").value,tax=parseFloat($("#it").value);
+  if(!cid)return note("Choose a customer.","bad");
+  if(!issue||!due)return note("Set the issue date and the due date.","bad");
+  if(due<issue)return note("The due date can't be before the issue date.","bad");
+  if(isNaN(tax)||tax<0||tax>100)return note("Tax rate must be between 0 and 100.","bad");
+  const items=readLines().filter(x=>x.description||!isNaN(x.unit_price)).map(({r,...i})=>i);
+  if(!items.length)return note("Add at least one item.","bad");
+  if(items.some(i=>!i.description||!(i.quantity>0)||isNaN(i.unit_price)||i.unit_price<0))return note("Each item needs a description, a quantity above 0 and a price.","bad");
+  const b=$("#invBtn");busy(b,true,"Saving...");
+  const fail=m=>{busy(b,false,"Create invoice");note(m,"bad")};
+  const {data:last,error:e0}=await sb.from("invoices").select("invoice_number").order("invoice_number",{ascending:false}).limit(1);
+  if(e0)return fail(e0.message);
+  const num=(last&&last[0]?last[0].invoice_number:0)+1;
+  const {data:inv,error:e1}=await sb.from("invoices").insert({customer_id:cid,invoice_number:num,issue_date:issue,due_date:due,tax_rate:tax,notes:$("#inn").value.trim()||null}).select().single();
+  if(e1)return fail(e1.message);
+  const {error:e2}=await sb.from("invoice_items").insert(items.map(i=>({...i,invoice_id:inv.id})));
+  if(e2){await sb.from("invoices").delete().eq("id",inv.id);return fail(e2.message)}
+  busy(b,false,"Create invoice");$("#invForm").hidden=true;note("Invoice "+invNo(num)+" created.","ok");loadInvoices();
+};
+$("#ilist").onclick=async e=>{
+  const v=e.target.closest("[data-view]"),p=e.target.closest("[data-paid]"),u=e.target.closest("[data-unpaid]"),pd=e.target.closest("[data-pdf]"),vd=e.target.closest("[data-void]");
+  if(v){openInv=openInv===v.dataset.view?null:v.dataset.view;return renderInvoices()}
+  if(pd)return printInvoice(pd.dataset.pdf);
+  if(vd){const vid=vd.dataset.void;
+    if(armed!==vid){armed=vid;return renderInvoices()}
+    armed=null;const {error}=await sb.from("invoices").update({status:"void"}).eq("id",vid);
+    if(error)return note(error.message,"bad");
+    note("Invoice voided.","ok");return loadInvoices()}
+  const id=p?p.dataset.paid:u?u.dataset.unpaid:null;if(!id)return;
+  const patch=p?{status:"paid",paid_at:new Date().toISOString()}:{status:"unpaid",paid_at:null};
+  const {error}=await sb.from("invoices").update(patch).eq("id",id);
+  if(error)return note(error.message,"bad");
+  note(p?"Marked as paid.":"Marked as unpaid.","ok");loadInvoices();
+};
+
+/* ---------- PDF (print view) ---------- */
+function printInvoice(id){
+  const v=invoices.find(x=>x.id===id);if(!v)return;
+  const c=v.customers||{},t=totals(v.invoice_items,v.tax_rate),s=istatus(v),P=profile;
+  $("#print").innerHTML=`<h1>${esc(P.business_name)}</h1><div>${esc([P.address,P.phone,P.email].filter(Boolean).join(" · "))}</div><hr>
+<h2>INVOICE ${invNo(v.invoice_number)}</h2><div>Status: ${LABEL[s]}</div><div>Issued: ${fdate(v.issue_date)} &nbsp;|&nbsp; Due: ${fdate(v.due_date)}</div>
+<h3>Bill to</h3><div><b>${esc(c.name)}</b><br>${esc([c.address,c.phone,c.email].filter(Boolean).join(" · "))}</div>
+<table><thead><tr><th>Description</th><th class="r">Qty</th><th class="r">Unit price</th><th class="r">Amount</th></tr></thead><tbody>${v.invoice_items.map(i=>`<tr><td>${esc(i.description)}</td><td class="r">${Number(i.quantity)}</td><td class="r">${fmt(Number(i.unit_price))}</td><td class="r">${fmt(m2(i.quantity*i.unit_price))}</td></tr>`).join("")}
+<tr class="tot"><td colspan="3" class="r">Subtotal</td><td class="r">${fmt(t.sub)}</td></tr><tr class="tot"><td colspan="3" class="r">Tax (${Number(v.tax_rate)}%)</td><td class="r">${fmt(t.tax)}</td></tr><tr class="tot"><td colspan="3" class="r">Total</td><td class="r">${fmt(t.total)}</td></tr></tbody></table>${v.notes?`<p><b>Notes:</b> ${esc(v.notes)}</p>`:""}`;
+  const old=document.title;document.title=invNo(v.invoice_number)+" - "+P.business_name;
+  window.print();document.title=old;
+}
+
+/* ---------- Dashboard ---------- */
+async function loadDashboard(){
+  const data=await fetchInvoices();if(!data)return;
+  const T=v=>totals(v.invoice_items,v.tax_rate).total,sum=a=>m2(a.reduce((x,v)=>x+T(v),0));
+  const unpaid=data.filter(v=>v.status==="unpaid"),late=unpaid.filter(v=>istatus(v)==="overdue"),paid=data.filter(v=>v.status==="paid");
+  const mon=v=>v.paid_at?localISO(new Date(v.paid_at).getTime()).slice(0,7):"";
+  const now=today().slice(0,7),paidNow=paid.filter(v=>mon(v)===now);
+  $("#stats").innerHTML=[["Outstanding",fmt(sum(unpaid)),unpaid.length+" unpaid"],["Overdue",fmt(sum(late)),late.length+" overdue"],["Paid this month",fmt(sum(paidNow)),paidNow.length+" invoices"],["Paid in total",fmt(sum(paid)),paid.length+" invoices"]].map(([a,b,c])=>`<div class="stat"><small>${a}</small><b>${b}</b><small>${c}</small></div>`).join("");
+  const months=[];const d=new Date();d.setDate(1);
+  for(let k=5;k>=0;k--){const x=new Date(d.getFullYear(),d.getMonth()-k,1);months.push({key:x.getFullYear()+"-"+String(x.getMonth()+1).padStart(2,"0"),label:x.toLocaleString("en-GB",{month:"short"})})}
+  const vals=months.map(m=>sum(paid.filter(v=>mon(v)===m.key))),max=Math.max(...vals,1);
+  const cn=new Intl.NumberFormat("en-NG",{notation:"compact"});
+  $("#chart").innerHTML=months.map((m,k)=>`<div class="col" title="${esc(fmt(vals[k]))}"><span>${vals[k]?cn.format(vals[k]):""}</span><i style="height:${Math.round(vals[k]/max*100)}%"></i><span>${m.label}</span></div>`).join("");
+  $("#recent").innerHTML=data.length?data.slice(0,5).map(v=>{const s=istatus(v);return `<div class="item"><div><b>${invNo(v.invoice_number)}</b> <span class="badge s-${s}">${LABEL[s]}</span><small>${esc(v.customers?v.customers.name:"")} · Due ${fdate(v.due_date)}</small></div><div class="amt">${fmt(T(v))}</div></div>`}).join(""):'<p class="empty">No invoices yet.</p>';
+}
+
+/* ---------- Start up ---------- */
+function enterApp(){show("app");$("#biz").textContent=profile.business_name+" · "+user.email;tab("customers");loadCustomers()}
+async function route(session){
+  user=session&&session.user;
+  if(user)$("#who").textContent="Signed in as "+user.email;
+  if(!user){profile=null;customers=[];invoices=[];return show("auth")}
+  const {data,error}=await sb.from("business_profiles").select("*").maybeSingle();
+  if(error)return note(error.message,"bad");
+  profile=data;
+  if(profile)enterApp();else openProfile(false);
+}
+sb.auth.onAuthStateChange((_ev,session)=>setTimeout(()=>route(session),0));
+</script>
+</body>
+</html>
